@@ -27,11 +27,18 @@ class Expense extends BaseController
         $model = new ExpenseModel();
 
         $model->save([
-            'user_id' => session()->get('user_id'),
-            'title'   => $this->request->getPost('title'),
-            'amount'  => $this->request->getPost('amount'),
-            'date'    => $this->request->getPost('date'),
-        ]);
+
+    'user_id' => session()->get('user_id'),
+
+    'title'   => $this->request->getPost('title'),
+
+    'category' => $this->request->getPost('category'),
+
+    'amount'  => $this->request->getPost('amount'),
+
+    'date'    => $this->request->getPost('date'),
+
+]);
 
         return redirect()->to('/expenses');
     }
@@ -56,9 +63,10 @@ public function update($id)
     $model = new ExpenseModel();
 
     $model->update($id, [
-        'title'  => $this->request->getPost('title'),
-        'amount' => $this->request->getPost('amount'),
-        'date'   => $this->request->getPost('date'),
+        'title'    => $this->request->getPost('title'),
+        'amount'   => $this->request->getPost('amount'),
+        'date'     => $this->request->getPost('date'),
+        'category' => $this->request->getPost('category'), // ✔ ADD THIS
     ]);
 
     return redirect()->to('/expenses');

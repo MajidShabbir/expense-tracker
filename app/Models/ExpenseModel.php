@@ -12,7 +12,7 @@ class ExpenseModel extends Model
     protected $returnType       = 'array';
     protected $useSoftDeletes   = false;
     protected $protectFields    = true;
-    protected $allowedFields = ['user_id', 'title', 'amount', 'date'];
+ protected $allowedFields = ['user_id', 'title', 'amount', 'date', 'category'];
     protected bool $allowEmptyInserts = false;
     protected bool $updateOnlyChanged = true;
 

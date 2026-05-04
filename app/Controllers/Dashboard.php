@@ -12,53 +12,61 @@ class Dashboard extends BaseController
 
         $userId = session()->get('user_id');
 
-        // TOTAL EXPENSE AMOUNT
-        $totalExpenses = $expenseModel
-            ->selectSum('amount')
-            ->where('user_id', $userId)
-            ->first();
+        // 👉 1. GET FILTER FIRST
+    $range = $this->request->getGet('range');
 
-        // THIS MONTH EXPENSE
-        $thisMonth = $expenseModel
-            ->selectSum('amount')
-            ->where('user_id', $userId)
-            ->where('MONTH(date)', date('m'))
-            ->where('YEAR(date)', date('Y'))
-            ->first();
+$builder = $expenseModel->where('user_id', $userId);
 
+if ($range == 7) {
+    $builder->where('date >=', date('Y-m-d', strtotime('-7 days')));
+} elseif ($range == 30) {
+    $builder->where('date >=', date('Y-m-d', strtotime('-30 days')));
+} else {
+    $builder->where('MONTH(date)', date('m'))
+             ->where('YEAR(date)', date('Y'));
+}
 
-        // TOTAL RECORDS
-        $totalRecords = $expenseModel
-            ->where('user_id', $userId)
-            ->countAllResults();
-            $recentExpenses = $expenseModel
+// 👉 ALL DATA MUST USE SAME FILTER
+
+$chartData = (clone $builder)
+    ->select('DATE(date) as date, SUM(amount) as amount')
+    ->groupBy('DATE(date)')
+    ->orderBy('date', 'ASC')
+    ->findAll();
+
+$categoryData = (clone $builder)
+    ->select('category, SUM(amount) as total')
+    ->groupBy('category')
+    ->findAll();
+
+$totalExpenses = (clone $builder)
+    ->selectSum('amount')
+    ->first();
+
+$totalRecords = (clone $builder)
+    ->countAllResults();
+
+$recentExpenses = $expenseModel
     ->where('user_id', $userId)
     ->orderBy('id', 'DESC')
     ->findAll(5);
 
-
-$chartData = $expenseModel
-    ->select('DATE(date) as expense_date, SUM(amount) as total')
+    $thisMonth = $expenseModel
+    ->selectSum('amount')
     ->where('user_id', $userId)
-    ->groupBy('DATE(date)')
-    ->orderBy('expense_date', 'ASC')
-    ->findAll();
+    ->where('MONTH(date)', date('m'))
+    ->where('YEAR(date)', date('Y'))
+    ->first();
 
-        $data = [
-
-            'total' => $totalExpenses['amount'] ?? 0,
-
-            'month' => $thisMonth['amount'] ?? 0,
-
-            'records' => $totalRecords,
-
+$data = [
+    'total' => $totalExpenses['amount'] ?? 0,
+    'month' => $thisMonth['amount'] ?? 0,
+    'records' => $totalRecords,
     'recentExpenses' => $recentExpenses,
-        'chartData' => $chartData
+    'chartData' => $chartData,
+    'categoryData' => $categoryData
+];
 
-
-
-
-        ];
 
         return view('dashboard', $data);
     }

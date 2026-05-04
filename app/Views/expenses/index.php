@@ -4,36 +4,55 @@
 
 <h3>Expenses</h3>
 
+
 <a href="/expenses/create" class="btn btn-primary mb-3">Add Expense</a>
 
-<table class="table table-bordered">
-    <tr>
-        <th>Title</th>
-        <th>Amount</th>
-        <th>Date</th>
-    </tr>
 
-    <?php foreach($expenses as $e): ?>
-    <tr>
-        <td><?= $e['title'] ?></td>
-        <td><?= $e['amount'] ?></td>
-        <td><?= $e['date'] ?></td>
-    </tr>
+<table class="table table-bordered table-hover">
 
-    <td>
-        <a href="/expenses/delete/<?= $e['id'] ?>" 
-           class="btn btn-danger btn-sm"
-           onclick="return confirm('Are you sure?')">
-           Delete
-        </a>
+    <thead class="table-dark">
+        <tr>
+            <th>Title</th>
+            <th>Amount</th>
+            <th>Date</th>
+            <th>Category</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
 
-    </td>
-     <td>
-    <a href="/expenses/edit/<?= $e['id'] ?>" class="btn btn-warning btn-sm">
-    Edit
-</a>
-    </td>
-    <?php endforeach; ?>
+    <tbody>
+
+        <?php foreach($expenses as $e): ?>
+        <tr>
+
+            <td><?= $e['title'] ?></td>
+            <td>Rs. <?= $e['amount'] ?></td>
+            <td><?= $e['date'] ?></td>
+            <td>
+                <span class="badge bg-secondary">
+                    <?= $e['category'] ?>
+                </span>
+            </td>
+
+            <td class="d-flex gap-2">
+
+                <a href="/expenses/edit/<?= $e['id'] ?>"
+                   class="btn btn-warning btn-sm">
+                    Edit
+                </a>
+
+                <a href="/expenses/delete/<?= $e['id'] ?>"
+                   class="btn btn-danger btn-sm"
+                   onclick="return confirm('Are you sure you want to delete this expense?')">
+                    Delete
+                </a>
+
+            </td>
+
+        </tr>
+        <?php endforeach; ?>
+
+    </tbody>
+
 </table>
-
 <?= $this->endSection() ?>
